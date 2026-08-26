@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#d71920">
+
+<title>Calculadora da Validade</title>
+
+<style>
+*{
+    box-sizing:border-box;
+}
+
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#f3f4f6;
+    color:#222;
+}
+
+.app{
+    max-width:520px;
+    margin:auto;
+    min-height:100vh;
+    padding:18px 14px 30px;
+}
+
+.header{
+    background:#d71920;
+    color:#fff;
+    border-radius:18px;
+    padding:20px 18px;
+    margin-bottom:16px;
+    box-shadow:0 5px 15px #0002;
+}
+
+.header h1{
+    font-size:23px;
+    margin:0 0 6px;
+}
+
+.header p{
+    margin:0;
+    font-size:14px;
+    opacity:.9;
+}
+
+.card{
+    background:#fff;
+    border-radius:18px;
+    padding:18px;
+    margin-bottom:14px;
+    box-shadow:0 3px 12px #0001;
+}
+
+label{
+    display:block;
+    font-weight:700;
+    font-size:14px;
+    margin:0 0 7px;
+}
+
+input{
+    width:100%;
+    height:52px;
+    border:1px solid #d1d5db;
+    border-radius:12px;
+    padding:0 14px;
+    font-size:18px;
+    outline:none;
+    background:#fff;
+}
+
+input:focus{
+    border-color:#d71920;
+    box-shadow:0 0 0 3px #d7192020;
+}
+
+.field{
+    margin-bottom:16px;
+}
+
+.field:last-child{
+    margin-bottom:0;
+}
+
+.result{
+    background:#111827;
+    color:#fff;
+    border-radius:18px;
+    padding:20px;
+    text-align:center;
+}
+
+.result small{
+    display:block;
+    font-size:13px;
+    opacity:.8;
+    margin-bottom:8px;
+}
+
+.result strong{
+    font-size:38px;
+}
+
+.breakdown{
+    margin-top:12px;
+    font-size:13px;
+    line-height:1.6;
+    opacity:.85;
+}
+
+.btn{
+    width:100%;
+    height:52px;
+    border:0;
+    border-radius:12px;
+    background:#d71920;
+    color:#fff;
+    font-size:17px;
+    font-weight:bold;
+    margin-top:14px;
+    cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+}
+
+.btn:active{
+    transform:scale(.98);
+}
+
+.btn-limpar{
+    background:#6b7280;
+}
+
+.note{
+    font-size:12px;
+    color:#6b7280;
+    line-height:1.5;
+    margin-top:12px;
+}
+
+.erro{
+    color:#b42318;
+    font-weight:bold;
+    margin-top:10px;
+    font-size:13px;
+}
+
+@media (max-width:360px){
+
+    .header h1{
+        font-size:20px;
+    }
+
+    .result strong{
+        font-size:32px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <div class="header">
+        <h1>CALCULADORA DA VALIDADE</h1>
+        <p>Calcule o valor para alterar no caixa pelo celular.</p>
+    </div>
+
+
+    <div class="card">
+
+        <div class="field">
+            <label>Valor unitário (R$)</label>
+
+            <input
+                id="unit"
+                type="text"
+                inputmode="decimal"
+                placeholder="Ex.: 4,49"
+                autocomplete="off"
+                oninput="calcular()"
+            >
+        </div>
+
+
+        <div class="field">
+            <label>Quantidade da promoção "Leve e Ganhe"</label>
+
+            <input
+                id="qtdPromo"
+                type="text"
+                inputmode="numeric"
+                placeholder="Ex.: 3"
+                autocomplete="off"
+                oninput="calcular()"
+            >
+        </div>
+
+
+        <div class="field">
+            <label>Valor do "Leve e Ganhe" (R$)</label>
+
+            <input
+                id="valorPromo"
+                type="text"
+                inputmode="decimal"
+                placeholder="Ex.: 12,99"
+                autocomplete="off"
+                oninput="calcular()"
+            >
+        </div>
+
+
+        <div class="field">
+            <label>Quantidade de unidades da validade</label>
+
+            <input
+                id="qtdValidade"
+                type="text"
+                inputmode="numeric"
+                placeholder="Ex.: 6"
+                autocomplete="off"
+                oninput="calcular()"
+            >
+        </div>
+
+
+        <div class="field">
+            <label>Valor da validade (R$)</label>
+
+            <input
+                id="valorValidade"
+                type="text"
+                inputmode="decimal"
+                placeholder="Ex.: 10,00"
+                autocomplete="off"
+                oninput="calcular()"
+            >
+        </div>
+
+    </div>
+
+
+    <div class="result">
+
+        <small>VALOR PARA ALTERAR NO CAIXA</small>
+
+        <strong id="resultado">
+            R$ 0,00
+        </strong>
+
+        <div
+            class="breakdown"
+            id="detalhe">
+        </div>
+
+    </div>
+
+
+    <button
+        class="btn"
+        type="button"
+        onclick="calcular()">
+        CALCULAR
+    </button>
+
+
+    <button
+        class="btn btn-limpar"
+        type="button"
+        onclick="limpar()">
+        LIMPAR
+    </button>
+
+
+    <div class="note">
+
+        A calculadora utiliza a mesma fórmula da planilha Excel:
+
+        <br><br>
+
+        <strong>
+        (Valor da validade + INT(Quantidade da validade ÷ Quantidade da promoção) × (Valor unitário × Quantidade da promoção − Valor da promoção)) ÷ Quantidade da validade
+        </strong>
+
+    </div>
+
+</div>
+
+
+<script>
+
+/*
+=========================================================
+CONVERSÃO DOS NÚMEROS
+=========================================================
+Aceita:
+
+4,49
+4.49
+12,99
+12.99
+1.234,56
+1,234.56
+*/
+
+function num(id){
+
+    let texto = document
+        .getElementById(id)
+        .value
+        .trim();
+
+    if(texto === ""){
+        return 0;
+    }
+
+    texto = texto.replace(/\s/g,"");
+
+
+    /*
+    Se tiver vírgula E ponto:
+
+    1.234,56
+    vira
+    1234.56
+
+    1,234.56
+    vira
+    1234.56
+    */
+
+    if(texto.includes(",") && texto.includes(".")){
+
+        if(texto.lastIndexOf(",") > texto.lastIndexOf(".")){
+
+            texto = texto
+                .replace(/\./g,"")
+                .replace(",",".");
+        }
+
+        else{
+
+            texto = texto
+                .replace(/,/g,"");
+        }
+    }
+
+    /*
+    Somente vírgula:
+
+    4,49
+    vira
+    4.49
+    */
+
+    else if(texto.includes(",")){
+
+        texto = texto.replace(",",".");
+    }
+
+
+    const valor = Number(texto);
+
+    if(!Number.isFinite(valor)){
+        return 0;
+    }
+
+    return valor;
+}
+
+
+
+/*
+=========================================================
+FORMATAÇÃO DO DINHEIRO
+=========================================================
+*/
+
+function dinheiro(valor){
+
+    return valor.toLocaleString(
+        "pt-BR",
+        {
+            style:"currency",
+            currency:"BRL",
+            minimumFractionDigits:2,
+            maximumFractionDigits:2
+        }
+    );
+}
+
+
+
+/*
+=========================================================
+CÁLCULO
+=========================================================
+
+FÓRMULA EXATA DO EXCEL:
+
+=(D10+INT(B10/B7)*(B6*B7-B8))/B10
+
+B6  = Valor unitário
+B7  = Quantidade da promoção
+B8  = Valor da promoção
+B10 = Quantidade da validade
+D10 = Valor da validade
+=========================================================
+*/
+
+function calcular(){
+
+    const B6 = num("unit");
+
+    const B7 = num("qtdPromo");
+
+    const B8 = num("valorPromo");
+
+    const B10 = num("qtdValidade");
+
+    const D10 = num("valorValidade");
+
+
+    const resultadoElemento =
+        document.getElementById("resultado");
+
+    const detalheElemento =
+        document.getElementById("detalhe");
+
+
+    /*
+    Verificação dos campos
+    */
+
+    if(
+        B6 === 0 ||
+        B7 === 0 ||
+        B8 === 0 ||
+        B10 === 0 ||
+        D10 === 0
+    ){
+
+        resultadoElemento.textContent = "R$ 0,00";
+
+        detalheElemento.textContent = "";
+
+        return;
+    }
+
+
+    /*
+    DESCONTO DA PROMOÇÃO
+
+    Excel:
+
+    B6*B7-B8
+
+    Exemplo:
+
+    4,49 × 3 - 12,99
+
+    = 0,48
+    */
+
+    const desconto =
+        (B6 * B7) - B8;
+
+
+    /*
+    QUANTIDADE DE PROMOÇÕES
+
+    Excel:
+
+    INT(B10/B7)
+
+    Exemplo:
+
+    INT(6/3)
+
+    = 2
+    */
+
+    const vezes =
+        Math.floor(B10 / B7);
+
+
+    /*
+    RESULTADO FINAL
+
+    Excel:
+
+    =(D10+INT(B10/B7)*(B6*B7-B8))/B10
+    */
+
+    const resultado =
+        (
+            D10 +
+            vezes * desconto
+        ) / B10;
+
+
+    /*
+    MOSTRA O RESULTADO
+    */
+
+    resultadoElemento.textContent =
+        dinheiro(resultado);
+
+
+    /*
+    MOSTRA A CONFERÊNCIA
+    */
+
+    detalheElemento.innerHTML =
+        "Desconto da promoção: " +
+        dinheiro(desconto) +
+
+        "<br>" +
+
+        "Promoção aplicada: " +
+        vezes +
+        " vez(es)" +
+
+        "<br>" +
+
+        "Resultado exato: " +
+        resultado.toFixed(10);
+}
+
+
+
+/*
+=========================================================
+LIMPAR
+=========================================================
+*/
+
+function limpar(){
+
+    document.getElementById("unit").value = "";
+
+    document.getElementById("qtdPromo").value = "";
+
+    document.getElementById("valorPromo").value = "";
+
+    document.getElementById("qtdValidade").value = "";
+
+    document.getElementById("valorValidade").value = "";
+
+
+    document.getElementById("resultado").textContent =
+        "R$ 0,00";
+
+
+    document.getElementById("detalhe").textContent = "";
+}
+
+
+
+/*
+=========================================================
+TESTE INICIAL
+=========================================================
+*/
+
+document.addEventListener(
+    "DOMContentLoaded",
+    function(){
+
+        calcular();
+
+    }
+);
+
+</script>
+
+</body>
+</html>
